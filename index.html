@@ -56,23 +56,26 @@
         #viewStatus { font-size: 13px; color: #5a5c69; margin-top: 6px; font-weight: 600; }
         .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
+        /* ปรับปรุงกล่องหัวข้อสรุปให้เด่นชัดและจัดกึ่งกลาง */
         .summary-header-box {
-            border: 1.5px solid #d1d3e2;
-            padding: 12px 18px;
-            border-radius: 8px;
-            background-color: #f8f9fc;
+            border: 2px solid #4e73df;
+            padding: 16px 20px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%);
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
+            justify-content: center;
+            gap: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(78, 115, 223, 0.1);
         }
 
         .date-badge { 
             font-size: 15px; 
             color: #ffffff; 
             background: #4e73df; 
-            padding: 5px 14px; 
+            padding: 6px 16px; 
             border-radius: 20px; 
             font-weight: bold; 
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -119,7 +122,6 @@
             }
         }
 
-        /* สไตล์ปุ่มยุบ/ขยายตาราง */
         .collapse-header {
             display: flex;
             justify-content: space-between;
@@ -167,7 +169,6 @@
 </div>
 
 <div class="card">
-    <!-- ส่วนหัวกดคลิกเพื่อย่อ/ขยาย -->
     <div class="collapse-header" onclick="toggleTableCollapse()">
         <h3>📋 รายละเอียดข้อมูลที่ผ่านการกรอง (เรียงตามรหัสจากน้อยไปมาก)</h3>
         <span id="toggleIcon" class="toggle-icon">▲ ซ่อน</span>
@@ -203,8 +204,9 @@
 </div>
 
 <div class="card">
+    <!-- กรอบข้อความที่ปรับแต่งให้ใหญ่ขึ้นและอยู่กึ่งกลาง ดูเด่นสะดุดตา -->
     <div class="summary-header-box">
-        <h3 style="margin:0; font-size: 15px; color: #2e59d9;">📍 สรุปการให้บริการ FUZE POST ของปจ.ชุมพร และที่ทำการในสังกัด</h3>
+        <h3 style="margin:0; font-size: 20px; font-weight: bold; color: #1e3a8a; line-height: 1.4;">📍 สรุปการให้บริการ FUZE POST ของปจ.ชุมพร และที่ทำการในสังกัด</h3>
         <span id="tableDateBadge" class="date-badge">ข้อมูลรวมทุกวัน</span>
     </div>
     
@@ -390,7 +392,6 @@ async function processFile() {
             code:     findCol(headers, ["รหัส ปณ", "รหัส ปณ."], 18),
             order:    findCol(headers, ["เลขออเดอร์", "เลขที่คำสั่งซื้อ"], 1),
             box:      findCol(headers, ["ขนาดกล่อง", "ไซส์กล่อง"], 20),
-            cost:     findCol(headers, ["ราคาค่าขนส่ง", "ค่าส่ง"], 21),
             name:     findCol(headers, ["ชื่อลูกค้าปลายทาง", "ชื่อผู้รับ", "ชื่อลูกค้า"]),
             address:  findCol(headers, ["ที่อยู่ผู้รับ", "ที่อยู่"]),
             district: findCol(headers, ["เขต", "อำเภอ"]),
@@ -417,7 +418,11 @@ async function processFile() {
             if (!iso) { noDateCount++; continue; }
 
             dateSet.add(iso);
-            const shippingCost = toNumber(get(r, col.cost));
+            
+            // คำนวณราคาค่าขนส่งจาก (คอลัมน์ V index 21 + คอลัมน์ X index 23)
+            const costV = toNumber(get(r, 21));
+            const costX = toNumber(get(r, 23));
+            const shippingCost = costV + costX;
 
             rawProcessedRows.push({
                 sortKey: valS,
